@@ -22,98 +22,63 @@ Program to implement the SVM For Spam Mail Detection..
 Developed by: Shanmuga priya K
 RegisterNumber: 212225040401 
 import pandas as pd
-import chardet
-import matplotlib.pyplot as plt
-import seaborn as sns
 
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report,
-    confusion_matrix
+df = pd.read_csv("/spam.csv", encoding="latin-1")
+
+df = df[['v1', 'v2']]
+df.columns = ['label', 'message']
+
+df = df.dropna()
+
+df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+
+X = df['message']
+y = df['label']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
 )
 
-file = "spam.csv"
+vectorizer = CountVectorizer(stop_words='english')
 
-with open(file, 'rb') as rawdata:
-    result = chardet.detect(rawdata.read(100000))
+X_train = vectorizer.fit_transform(X_train)
+X_test = vectorizer.transform(X_test)
 
-data = pd.read_csv(file, encoding=result['encoding'])
+model = SVC(kernel='linear')
 
-print(data.head())
+model.fit(X_train, y_train)
 
-x = data["v2"].values
-y = data["v1"].values
+y_pred = model.predict(X_test)
 
-x_train, x_test, y_train, y_test = train_test_split(
-    x,
-    y,
-    test_size=0.2,
-    random_state=42
-)
+print("Accuracy:", accuracy_score(y_test, y_pred))
 
-cv = CountVectorizer()
+print("Classification Report:")
+print(classification_report(y_test, y_pred))
 
-x_train = cv.fit_transform(x_train)
-x_test = cv.transform(x_test)
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
 
-svc = SVC()
+test_mail = ["Congratulations! You have won a free prize"]
 
-svc.fit(x_train, y_train)
+test_vector = vectorizer.transform(test_mail)
 
-y_pred = svc.predict(x_test)
+prediction = model.predict(test_vector)
 
-print("\nPREDICTED VALUES:\n")
-print(y_pred[:10])
+if prediction[0] == 1:
+    print("Spam Mail")
+else:
+    print("Ham Mail")
 
-accuracy = accuracy_score(y_test, y_pred)
-
-print("\nACCURACY SCORE:")
-print(accuracy)
-
-report = classification_report(y_test, y_pred)
-
-print("\nCLASSIFICATION REPORT:\n")
-print(report)
-
-cm = confusion_matrix(y_test, y_pred)
-
-print("\nCONFUSION MATRIX:\n")
-print(cm)
-
-plt.figure(figsize=(6,4))
-
-sns.heatmap(
-    cm,
-    annot=True,
-    fmt='d',
-    cmap='Blues',
-    xticklabels=['ham', 'spam'],
-    yticklabels=['ham', 'spam']
-)
-
-plt.xlabel("Predicted Label")
-plt.ylabel("True Label")
-plt.title("Confusion Matrix")
-
-plt.show()
-
-new_message = ["Congratulations! You won a free iPhone"]
-
-new_message_vector = cv.transform(new_message)
-
-prediction = svc.predict(new_message_vector)
-
-print("\nNEW MESSAGE PREDICTION:")
-print(prediction)
 ```
 
 ## Output:
-<img width="1792" height="697" alt="image" src="https://github.com/user-attachments/assets/574485f1-b191-4470-9263-36e4bc61cf66" />
-<img width="1820" height="702" alt="image" src="https://github.com/user-attachments/assets/f33664bf-333c-46df-b168-08e3814879b9" />
+<img width="1775" height="430" alt="image" src="https://github.com/user-attachments/assets/f2ef6189-a3ae-4554-b379-dab3af2e0da7" />
+
 
 ## Result:
 Thus the program to implement the SVM For Spam Mail Detection is written and verified using python programming.
